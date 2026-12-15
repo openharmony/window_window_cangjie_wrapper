@@ -179,6 +179,8 @@ public func findWindow(name: String): Window {
  * @throws { BusinessException } 201 - Permission verification failed. The application does not have the permission required to call the API.
  * @throws { BusinessException } 401 - Parameter error. Possible cause: 1. Mandatory parameters are left unspecified;
  *                                                                      2. Incorrect parameter types.
+ * @throws { BusinessException } 1300001 - Repeated operation. A window with the same name already exists and cannot be created again.
+ * @throws { BusinessException } 1300002 - This window state is abnormal. Possible cause: 1. The window type is TypeMain and the alarm window has been deprecated; 2. Failed to create the window session with the window manager service.
  * @throws { BusinessException } 1300003 - This window manager service works abnormally.
  * @throws { BusinessException } 1300006 - This window context is abnormal.
  */
@@ -241,8 +243,6 @@ public func getLastWindow(ctx: BaseContext): Window {
  *
  * @param { Int32 } sourceWindowId - Window id which the focus shift from.
  * @param { Int32 } targetWindowId - Window id which the focus shift to.
- * @throws { BusinessException } 401 - Parameter error. Possible cause: 1. Mandatory parameters are left unspecified;
- *                                                                      2. Incorrect parameter types.
  * @throws { BusinessException } 801 - Capability not supported. Failed to call the API due to limited device capabilities.
  * @throws { BusinessException } 1300002 - This window state is abnormal.
  * @throws { BusinessException } 1300003 - This window manager service works abnormally.
@@ -320,6 +320,7 @@ public class Window <: RemoteDataLite {
      * @param { Int32 } x - Indicate the X-coordinate of the window.
      * @param { Int32 } y - Indicate the Y-coordinate of the window.
      * @throws { BusinessException } 1300002 - This window state is abnormal.
+     * @throws { BusinessException } 1300003 - This window manager service works abnormally.
      */
     @!APILevel[
         since: "22",
@@ -335,9 +336,11 @@ public class Window <: RemoteDataLite {
     /**
      * Set the size of a window.
      *
-     * @param { Int32 } width - Indicates the width of the window. The width should be greater than 0.
-     * @param { Int32 } height - Indicates the height of the window. The height should be greater than 0.
+     * @param { UInt32 } width - Indicates the width of the window. The width should be greater than 0.
+     * @param { UInt32 } height - Indicates the height of the window. The height should be greater than 0.
+     * @throws { BusinessException } 401 - Parameter error. Possible cause: The width or height is 0.
      * @throws { BusinessException } 1300002 - This window state is abnormal.
+     * @throws { BusinessException } 1300003 - This window manager service works abnormally.
      */
     @!APILevel[
         since: "22",
@@ -391,6 +394,7 @@ public class Window <: RemoteDataLite {
      *
      * @param { Bool } isLayoutFullScreen - Whether the window layout is immersive.
      * @throws { BusinessException } 1300002 - This window state is abnormal.
+     * @throws { BusinessException } 1300003 - This window manager service works abnormally.
      */
     @!APILevel[
         since: "22",
@@ -445,8 +449,7 @@ public class Window <: RemoteDataLite {
      * Sets the background color of window.
      *
      * @param { String } color - the specified color.
-     * @throws { BusinessException } 401 - Parameter error. Possible cause: 1. Mandatory parameters are left unspecified;
-     *                                                                      2. Incorrect parameter types.
+     * @throws { BusinessException } 401 - Parameter error. Possible cause: Invalid color string.
      * @throws { BusinessException } 1300002 - This window state is abnormal.
      */
     @!APILevel[
@@ -466,7 +469,9 @@ public class Window <: RemoteDataLite {
      * Sets the brightness of window.
      *
      * @param { Float32 } brightness the specified brightness value.
+     * @throws { BusinessException } 401 - Parameter error. Possible cause: The brightness is out of range [0.0, 1.0] and is not -1.0.
      * @throws { BusinessException } 1300002 - This window state is abnormal.
+     * @throws { BusinessException } 1300003 - This window manager service works abnormally.
      */
     @!APILevel[
         since: "22",
@@ -484,6 +489,7 @@ public class Window <: RemoteDataLite {
      *
      * @param { Bool } isFocusable can be focus if true, or can not be focus if false.
      * @throws { BusinessException } 1300002 - This window state is abnormal.
+     * @throws { BusinessException } 1300003 - This window manager service works abnormally.
      */
     @!APILevel[
         since: "22",
@@ -501,6 +507,7 @@ public class Window <: RemoteDataLite {
      *
      * @param { Bool } isKeepScreenOn keep screen on if true, or not if false.
      * @throws { BusinessException } 1300002 - This window state is abnormal.
+     * @throws { BusinessException } 1300003 - This window manager service works abnormally.
      */
     @!APILevel[
         since: "22",
@@ -517,6 +524,7 @@ public class Window <: RemoteDataLite {
      * Sets whether is private mode or not.
      *
      * @param { Bool } isPrivacyMode in private mode if true, or not if false.
+     * @throws { BusinessException } 201 - Permission verification failed, usually the result returned by VerifyAccessToken.
      * @throws { BusinessException } 1300002 - This window state is abnormal.
      */
     @!APILevel[
@@ -536,6 +544,7 @@ public class Window <: RemoteDataLite {
      *
      * @param { Bool } isTouchable is touchable if true, or not if false.
      * @throws { BusinessException } 1300002 - This window state is abnormal.
+     * @throws { BusinessException } 1300003 - This window manager service works abnormally.
      */
     @!APILevel[
         since: "22",
@@ -553,9 +562,6 @@ public class Window <: RemoteDataLite {
      * It does not take effect on devices that do not support rotation with the sensor, on 2-in-1 devices or for the child window.
      *
      * @param { Orientation } orientation - The orientation config of the window.
-     * @throws { BusinessException } 401 - Parameter error. Possible cause: 1. Mandatory parameters are left unspecified;
-     *                                                                      2. Incorrect parameter types;
-     *                                                                      3. Parameter verification failed.
      * @throws { BusinessException } 1300002 - This window state is abnormal.
      */
     @!APILevel[
@@ -572,9 +578,6 @@ public class Window <: RemoteDataLite {
      *
      * @param { AvoidAreaType } areaType - Type of the area.
      * @returns { AvoidArea } Area where the window cannot be displayed.
-     * @throws { BusinessException } 401 - Parameter error. Possible cause: 1. Mandatory parameters are left unspecified;
-     *                                                                      2. Incorrect parameter types;
-     *                                                                      3. Parameter verification failed.
      * @throws { BusinessException } 1300002 - This window state is abnormal.
      */
     @!APILevel[
@@ -594,7 +597,8 @@ public class Window <: RemoteDataLite {
     /**
      * Sets the aspect ratio of window.
      *
-     * @param { Float64 } ratio - The aspect ratio of window except decoration.
+     * @param { Float64 } ratio - The aspect ratio of window except decoration. The value should be greater than 0.
+     * @throws { BusinessException } 401 - Parameter error. Possible cause: The ratio is less than or equal to 0.
      * @throws { BusinessException } 1300002 - This window state is abnormal.
      * @throws { BusinessException } 1300004 - Unauthorized operation.
      */
@@ -645,6 +649,7 @@ public class Window <: RemoteDataLite {
      *
      * @throws { BusinessException } 801 - Capability not supported. Failed to call the API due to limited device capabilities.
      * @throws { BusinessException } 1300002 - This window state is abnormal.
+     * @throws { BusinessException } 1300003 - This window manager service works abnormally.
      */
     @!APILevel[
         since: "22",
@@ -723,6 +728,7 @@ public class Window <: RemoteDataLite {
      *
      * @param { SystemBarProperties } systemBarProperties - The properties of system bar.
      * @throws { BusinessException } 1300002 - This window state is abnormal.
+     * @throws { BusinessException } 1300003 - This window manager service works abnormally.
      */
     @!APILevel[
         since: "22",
@@ -806,6 +812,7 @@ public class Window <: RemoteDataLite {
      *
      * @param { WindowCallbackType } callbackType - The value is fixed at KeyboardHeightChange, indicating the keyboard height change event.
      * @param { Callback1Argument<UInt32> } callback - Callback used to return the current keyboard height, which is an integer, in px.
+     * @throws { BusinessException } 1300002 - This window state is abnormal. Possible cause: The window is not created.
      * @throws { BusinessException } 1300016 - Parameter error. Possible cause: 1. Mandatory parameters are left unspecified;
      *                                                                      2. Incorrect parameter types;
      *                                                                      3. Parameter verification failed.
@@ -825,6 +832,7 @@ public class Window <: RemoteDataLite {
      * Unregister the callback of the specified event.
      *
      * @param { WindowCallbackType } callbackType - the event type.
+     * @throws { BusinessException } 1300002 - This window state is abnormal. Possible cause: The window is not created.
      * @throws { BusinessException } 1300016 - Parameter error. Possible cause: 1. Mandatory parameters are left unspecified;
      * <br> 2. Incorrect parameter types;
      * <br> 3. Parameter verification failed.
